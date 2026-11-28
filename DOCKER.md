@@ -42,6 +42,44 @@ apaga o volume do banco; não a use para uma atualização comum. As migrations
 Flyway executam na inicialização. Volumes dos Composes antigos não são migrados
 automaticamente; preserve o nome do projeto Compose para reutilizar `postgres_data`.
 
+## Servidor Salus: motivafit.laube.dev.br
+
+A integração temporária está em `compose.prod.yml`. A imagem continua única
+para frontend/backend. Apenas `app` entra na rede externa do proxy com alias
+`motivafit-app`; o PostgreSQL permanece na rede própria do projeto.
+
+Confirme no servidor a rede de `nginx-edge` e configure `TOTEM_DOCKER_NETWORK`
+em `.env.production` se não for `totem-clinica_totem-network`. Não crie outra
+rede com um nome diferente da usada pelo proxy. Confira também se `APP_PORT`
+está livre; essa publicação em loopback serve apenas para diagnóstico.
+
+```bash
+docker inspect nginx-edge --format '{{json .NetworkSettings.Networks}}'
+docker compose --env-file .env.production -p motivafit -f compose.yaml -f compose.prod.yml config --quiet
+docker compose --env-file .env.production -p motivafit -f compose.yaml -f compose.prod.yml up -d --build
+```
+
+Use sempre o mesmo nome `motivafit` e ambos os arquivos nas operações desse
+deploy. A extensão fixa CORS e OpenAPI em `https://motivafit.laube.dev.br`, cookies
+seguros e API do frontend na mesma origem. Não configure uma URL separada para
+o backend. Se usar Google Login, autorize essa origem no cliente OAuth.
+
+No repositório `salus-proxy`, siga `docs/motivafit.md` para DNS, certificado,
+ativação do virtual host e remoção. O bootstrap HTTP retorna 503 fora do ACME;
+login, refresh e logout devem ser testados apenas após ativar HTTPS.
+
+Para remover os containers e a rede própria, preservando o banco:
+
+```bash
+docker compose --env-file .env.production -p motivafit -f compose.yaml -f compose.prod.yml down
+```
+
+Antes disso, remova o virtual host conforme o guia do proxy. O volume esperado
+é `motivafit_postgres_data`: confirme a propriedade e faça backup antes de
+excluí-lo definitivamente. Preserve a rede externa e os recursos da clínica.
+Retirar essa integração do código requer remover `compose.prod.yml` e esta
+seção; o Compose base continua independente do Salus.
+
 ## Render: um Web Service e um PostgreSQL
 
 No Web Service existente, selecione a branch com estas alterações:

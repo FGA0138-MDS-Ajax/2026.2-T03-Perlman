@@ -1,0 +1,20 @@
+# Extensão temporária para o servidor da clínica; usar junto de compose.yaml.
+services:
+  app:
+    build:
+      args:
+        VITE_API_BASE_URL: ""
+    environment:
+      CORS_ALLOWED_ORIGIN: https://motivafit.laube.dev.br
+      OPENAPI_SERVER_URL: https://motivafit.laube.dev.br
+      COOKIE_SECURE: "true"
+    networks:
+      default:
+      salus_proxy:
+        aliases:
+          - motivafit-app
+
+networks:
+  salus_proxy:
+    external: true
+    name: ${TOTEM_DOCKER_NETWORK:-totem-clinica_totem-network}
