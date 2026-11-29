@@ -30,7 +30,7 @@ docker compose up -d --build
 
 ## Como executar sem Docker
 
-Requer Node.js 22 ou superior.
+Requer Node.js 22.18+ ou 24.
 
 ```bash
 npm install
@@ -60,6 +60,7 @@ O arquivo `.env.example` traz as três variáveis. O back-end aceita por padrão
 | `npm run preview` | Serve localmente a versão de produção |
 | `npm run lint` | Análise estática com o oxlint |
 | `npm test` | Testes do cliente HTTP e da interface |
+| `npm run test:http` | Somente os testes do cliente HTTP (runner nativo do Node) |
 | `npm run test:ui` | Somente os testes de interface (Vitest) |
 
 ## Rotas

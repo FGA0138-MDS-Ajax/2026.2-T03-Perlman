@@ -2,6 +2,8 @@
 
 Data da análise: 05/11/2026. Escopo: planejar a integração do MotivaFit por funcionalidade, com base no código atual. O diagnóstico inicial descreve a situação em 05/11/2026; as notas de implementação e os checkboxes registram o progresso posterior.
 
+> **Documento histórico.** A integração foi concluída na branch `feature/integracao-front-back`, revisada em 29/11/2026. As seções 1 a 16 mantêm o raciocínio original, com o estado de cada item atualizado; arquivos do protótipo citados nelas, como `workout-plans.ts`, `workout-enrollments.ts` e `workout-history.ts`, já foram removidos. A situação atual e o que continua em aberto estão na seção 17. Para o comportamento vigente, consulte [`frontend/MotivaFit/docs/integracao-backend.md`](../frontend/MotivaFit/docs/integracao-backend.md) e o [guia da API](https://fga0138-mds-ajax.github.io/2026.2-T03-Perlman/produto/guia-api/).
+
 ## 1. Diagnóstico e premissas
 
 O frontend React/TypeScript está em `frontend/MotivaFit`; o backend Spring Boot está em `backend/MotivaFIt`. Os caminhos nas seções abaixo são relativos a essas pastas, salvo indicação contrária.
@@ -22,11 +24,11 @@ O frontend React/TypeScript está em `frontend/MotivaFit`; o backend Spring Boot
 | 3 | Consulta de catálogo e CRUD de treinos — implementado | 2; identificação de propriedade do treino |
 | 4 | Exercícios da ficha e cópia de treinos públicos — implementado | 3; correções de autorização e persistência |
 | 5 | Registros de execução, histórico e indicadores pessoais — implementado | 4; decisão sobre sessão concluída |
-| 6 | Convites e manutenção administrativa do catálogo — pendente | 2 e 3; correções de identidade nos convites |
-| 7 | Inscrições, gestão de alunos e relatórios globais — pendente; parte sem contrato no backend | Contratos novos; decisão sobre inscrições e sessões |
-| 8 | Remoção dos fluxos locais e validação integrada — pendente | Funcionalidades do escopo escolhido prontas |
+| 6 | Convites e manutenção administrativa do catálogo — implementado; identidade nos convites ainda pendente | 2 e 3; correções de identidade nos convites |
+| 7 | Relatórios globais — implementado como métricas agregadas; inscrições e gestão de alunos fora do escopo | Contratos novos; decisão sobre inscrições e sessões |
+| 8 | Remoção dos fluxos locais — implementado; validação integrada no navegador pendente | Funcionalidades do escopo escolhido prontas |
 
-As entregas 5 e 6 podem avançar independentemente após suas dependências. Cada entrega deve reunir contrato, backend quando necessário, cliente, tela e validação funcional. O inventário do que ainda falta, conferido no código em 06/11/2026, está na seção 17.
+As entregas 5 e 6 podem avançar independentemente após suas dependências. Cada entrega deve reunir contrato, backend quando necessário, cliente, tela e validação funcional. O inventário do que ainda falta, revisado em 29/11/2026, está na seção 17.
 
 ## 3. Base compartilhada de integração
 
@@ -39,7 +41,7 @@ As entregas 5 e 6 podem avançar independentemente após suas dependências. Cad
 - [x] Preservar `credentials: include`, `Secure`, a política de `SameSite` apropriada à topologia e a validação de `Origin`/`X-CSRF-TOKEN` do backend. Definir configuração local compatível, sem depender de exceções específicas do navegador para HTTP.
 - [x] Centralizar erro de rede, `ApiError`, respostas inválidas e estados 400/401/403/404/409/500. Não converter indisponibilidade em lista vazia ou sucesso local.
 - [x] Implementar renovação compartilhada de sessão: uma requisição de refresh por vez, no máximo uma repetição da chamada protegida após 401, sem recursão em login/refresh/logout. Não repetir mutações automaticamente após falhas de rede ambíguas.
-- [ ] Usar estados de carregamento, vazio, erro recuperável e envio em andamento; limpar dados da conta anterior no logout/troca de usuário e descartar respostas atrasadas.
+- [x] Usar estados de carregamento, vazio, erro recuperável e envio em andamento; limpar dados da conta anterior no logout/troca de usuário e descartar respostas atrasadas.
 
 **Implementação em 05/11/2026:** base HTTP/configuração concluída, com testes automatizados de concorrência, falhas, isolamento de sessão e cookies. Os estados visuais e a limpeza por mudança de identidade foram conectados à autenticação na tarefa 2; as demais funcionalidades devem aplicar o mesmo cuidado ao serem integradas. O aceite completo no navegador e a instalação de HTTPS dependem do ambiente de destino. Consulte [configuração e limites](../frontend/MotivaFit/docs/integracao-backend.md).
 
@@ -86,7 +88,7 @@ As entregas 5 e 6 podem avançar independentemente após suas dependências. Cad
 
 **Estado atual:** não há endpoint de perfil atual/editável; os DTOs não incluem nome. O cadastro não fornece dados suficientes para as colunas administrativas de nome/data de cadastro.
 
-- [ ] Para a primeira entrega, usar identidade real do JWT e e-mail como identificação visual.
+- [x] Para a primeira entrega, usar identidade real do JWT e e-mail como identificação visual.
 - [ ] Se perfil editável fizer parte do escopo, definir **propostas** `GET /api/usuarios/me` e `PATCH /api/usuarios/me`, campos permitidos, validação e persistência de nome.
 - [ ] Impedir alteração de perfil de autorização pelo endpoint de edição pessoal; definir processo separado para e-mail/senha se necessário.
 
@@ -115,7 +117,7 @@ As entregas 5 e 6 podem avançar independentemente após suas dependências. Cad
 - [x] Substituir `TREINOS_INICIAIS` e `@motivafit:treinos` pelas operações do cliente existente.
 - [x] Separar visualmente treinos próprios e públicos de terceiros: a listagem atual retorna ambos, mas o DTO não informa propriedade. Acrescentar indicador como `meuTreino`/`podeEditar` ou separar consultas no backend antes de exibir ações de edição.
 - [x] Enviar enums e visibilidade reais; usar datas ISO retornadas pelo servidor e formatá-las apenas na apresentação.
-- [ ] Integrar a composição de exercícios conforme a seção seguinte. `TreinoResponseDTO` não contém a lista de exercícios.
+- [x] Integrar a composição de exercícios conforme a seção seguinte. `TreinoResponseDTO` não contém a lista de exercícios.
 - [x] Confirmar exclusão e atualizar a listagem apenas após sucesso. A edição/exclusão de treino de terceiros deve continuar bloqueada no backend, inclusive quando público.
 
 **Implementação da tarefa 3:** a resposta de treino informa `meuTreino` e `podeEditar`, hoje equivalentes à propriedade. A tela `/treinos` consulta o catálogo ativo e faz o CRUD do cabeçalho pela API, com carregamento, vazio, erro recuperável e envio único. Datas ISO são formatadas em `America/Sao_Paulo`. As chaves locais `@motivafit:treinos` e `@motivafit:meus-exercicios` são descartadas. A página principal aponta para o editor. Na mesma tela, depois de gravar o cabeçalho, o frontend associa cada exercício escolhido em `POST /api/treinos/{id}/exercicios`. A meta é informada na ficha. Alteração, remoção e a checagem de dono ficaram para a tarefa 4.
@@ -180,10 +182,12 @@ As entregas 5 e 6 podem avançar independentemente após suas dependências. Cad
 **Contratos existentes:** `POST /api/admin/convites` com `{ convidadorId, email }`, restrito a `SUPERUSUARIO`, retorna `{ id, email, token, expiraEm }`; `POST /api/admin/convites/aceite` com `{ usuarioId, token }`, autenticado, retorna 204.
 
 - [ ] Corrigir o backend para derivar convidador/beneficiário do principal, ou validar igualdade com os IDs enviados. Atualmente o serviço usa os IDs do corpo sem vinculá-los à identidade autenticada.
-- [ ] Criar `admin-api.ts` e DTOs de convite; trocar cadastro local de e-mail por emissão de convite, exibindo validade e link/token de forma controlada. A API atual devolve token; não pressupor envio de e-mail implementado.
-- [ ] Criar tela de aceite com preservação do convite durante login/cadastro, sem permitir promoção direta pelo navegador.
-- [ ] Após aceite, renovar a sessão para refletir o novo perfil. Tratar convite expirado, já usado, e-mail incompatível e convite pendente duplicado.
-- [ ] Se for necessária lista de administradores/convites, definir endpoints novos; os POSTs existentes não fornecem essa listagem.
+- [x] Criar `admin-api.ts` e DTOs de convite; trocar cadastro local de e-mail por emissão de convite, exibindo validade e link/token de forma controlada. A API atual devolve token; não pressupor envio de e-mail implementado.
+- [ ] Criar tela de aceite com preservação do convite durante login/cadastro, sem permitir promoção direta pelo navegador. Aceite feito em "Minha conta", sem preservação do token.
+- [x] Após aceite, renovar a sessão para refletir o novo perfil. Tratar convite expirado, já usado, e-mail incompatível e convite pendente duplicado.
+- [x] Se for necessária lista de administradores/convites, definir endpoints novos; os POSTs existentes não fornecem essa listagem.
+
+**Implementação:** `/admin/superusuario` emite o convite e mostra o token e a validade; o convidado cola o token em "Minha conta" (`components/aceitar-convite-admin.tsx`) e a sessão é renovada para refletir o novo perfil. Não há preservação automática do token durante login ou cadastro: o convite é aceito depois de entrar. A listagem de administradores e convites não foi criada. Continua em aberto o primeiro item: `AdminService` usa `convidadorId` e `usuarioId` do corpo sem compará-los à identidade autenticada. O aceite exige que o e-mail da conta seja o do convite, o que limita o impacto, mas não substitui a correção.
 
 **Aceite:** apenas superusuário emite convites; usuário autenticado aceita somente para a própria conta elegível; adulterar IDs não muda convidador/beneficiário; perfil atualizado sobrevive à recarga.
 
@@ -191,10 +195,12 @@ As entregas 5 e 6 podem avançar independentemente após suas dependências. Cad
 
 **Existente:** `POST /api/admin/catalogo-exercicios`, `PUT/DELETE /api/admin/catalogo-exercicios/{id}`, restritos a `ADMINISTRADOR` e `SUPERUSUARIO`. Corpo de criação/edição: `{ nome, modalidade, grupoMuscular }`; DELETE desativa o item.
 
-- [ ] Criar seção administrativa de catálogo, usando o cliente já existente e guarda de perfil.
-- [ ] Integrar criação, edição e confirmação de desativação; invalidar consultas do catálogo após sucesso.
-- [ ] Definir se será necessário visualizar itens inativos; a consulta de catálogo disponível não deve ser presumida uma listagem administrativa completa.
-- [ ] Preservar associações/histórico existentes e impedir seleção de item inativo em novas inclusões.
+- [x] Criar seção administrativa de catálogo, usando o cliente já existente e guarda de perfil.
+- [x] Integrar criação, edição e confirmação de desativação; invalidar consultas do catálogo após sucesso.
+- [x] Definir se será necessário visualizar itens inativos; a consulta de catálogo disponível não deve ser presumida uma listagem administrativa completa.
+- [x] Preservar associações/histórico existentes e impedir seleção de item inativo em novas inclusões.
+
+**Implementação:** a tela `/admin/catalogo` (`pages-admin/pagina-catalogo-admin.tsx`) usa `POST`, `PUT` e `DELETE /api/admin/catalogo-exercicios` com guarda de perfil administrativo. Itens inativos não são listados; a escrita no servidor já impede selecioná-los em novas inclusões.
 
 **Aceite:** alterações aparecem nos seletores reais; usuário comum recebe 403 ao tentar escrever; desativação não apaga registros históricos.
 
@@ -210,6 +216,8 @@ As entregas 5 e 6 podem avançar independentemente após suas dependências. Cad
 
 **Aceite:** busca, criação e mudança de status persistem; ações indevidas são bloqueadas no servidor; dados e contagens são consistentes em navegadores diferentes.
 
+**Decisão:** esta seção saiu do escopo. Por privacidade, o painel administrativo não lista contas, e-mails, treinos de usuários nem valores por pessoa; a antiga `GET /api/conta/exportacao` foi removida. As telas `/admin` e `/admin/treinos` passaram a mostrar apenas métricas agregadas, e as fichas fixas com inscrição e o botão “Gerenciar Ficha” foram retirados.
+
 ## 15. Relatórios e métricas administrativas
 
 **Tela:** `pages-admin/pagina-relatorios-admin.tsx`, além dos cartões do dashboard. Não existem endpoints agregados administrativos identificados.
@@ -222,11 +230,13 @@ As entregas 5 e 6 podem avançar independentemente após suas dependências. Cad
 
 **Aceite:** totais batem com conjunto conhecido no banco, incluindo limites de período e múltiplas execuções na mesma sessão; usuário comum não consulta relatórios; resultados não dependem de dados locais.
 
+**Implementação:** em vez das rotas propostas `/api/admin/relatorios/*`, o backend expõe métricas agregadas em `/api/admin/metricas` (`usuarios-ativos`, `frequencia-media`, `ranking-tempo-treino`, `exercicios-mais-realizados`, `rotinas` e `retencao`), restritas a `ADMINISTRADOR` e `SUPERUSUARIO`. Atividade é medida por execução registrada, não por sessão concluída. `/admin/relatorios` mostra os últimos 30 dias e exporta CSV; `/admin/metricas` permite escolher o período, e cada seção carrega e falha de forma independente. Não há relatório por aluno.
+
 ## 16. Validação e encerramento da integração
 
 - [ ] Atualizar testes de controllers/services afetados e adicionar cenários de autorização entre duas contas, sobretudo em exercícios e convites.
 - [ ] Manter os testes de frontend já existentes (`npm run test:ui` em `frontend/MotivaFit`) e ampliá-los para convite, catálogo administrativo e relatórios quando essas telas existirem. O script de testes já existe; a validação integrada no navegador com backend real continua pendente.
-- [ ] Executar testes do backend (`./mvnw test`, em `backend/MotivaFIt`, com as dependências de ambiente necessárias), build (`npm run build`) e lint (`npm run lint`) do frontend.
+- [ ] Executar testes do backend (`mvn verify` ou `docker compose --profile testing run --rm test`, em `backend/MotivaFIt`, com as dependências de ambiente necessárias), build (`npm run build`) e lint (`npm run lint`) do frontend.
 - [ ] Validar no navegador com backend e banco reais: cadastro → login → catálogo → ficha com exercícios → execução → histórico → recarga → logout; executar também os fluxos administrativos com cada perfil.
 - [ ] Cobrir cookies/CSRF, sessão expirada, indisponibilidade, duplo envio, falha parcial, listas vazias e acesso por outra conta. Testar persistência em outro navegador/dispositivo.
 - [ ] Retirar listas fixas e persistência local de domínio das funcionalidades integradas. Preferências visuais, como tema, podem permanecer locais. Não importar silenciosamente histórico/identidades fictícias; se houver migração, definir mapeamento, consentimento e deduplicação separados.
@@ -234,38 +244,27 @@ As entregas 5 e 6 podem avançar independentemente após suas dependências. Cad
 
 **Concluído quando:** cada funcionalidade do escopo aprovado usa dados persistidos da API, possui autorização no servidor, estados de falha visíveis e critérios de aceite verificados. Este plano foi produzido por inspeção estática; não foram executados testes nem comprovada a operação conjunta dos serviços nesta etapa.
 
-## 17. O que ainda falta integrar
+## 17. Situação atual e pendências
 
-Conferido em 06/11/2026. As entregas 1 a 5 estão nas telas do aluno: cadastro, login, sessão, catálogo para montar treino, CRUD de treino, ficha, cópia de treino público, execução e histórico pessoal em `/principal`. A meta da ficha é numérica na tela e continua gravada no texto `meta` que a API já aceita.
+Revisado em 29/11/2026, com base no código da branch `feature/integracao-front-back`. A versão anterior desta seção, de 06/11/2026, listava como ausentes recursos que já foram entregues.
 
-O backend não está completo para todas as telas administrativas e para os requisitos posteriores ao MVP. Só dá para ligar uma tela nova onde o controller já existe. Onde não há endpoint, a tela continua local e não deve aparentar que gravou no servidor.
+### Integrado
 
-### Telas ainda não feitas, com API já existente
+- Telas do usuário: cadastro, login com e-mail e senha ou com Google, sessão, conta, tema da conta, catálogo, CRUD de treino, ficha, cópia de treino público, execução, histórico paginado e evolução pessoal (RF-12, `GET /api/metricas/evolucao`).
+- Social: amizades (`/amigos`), desafios com metas, convites, participação e progresso (`/desafios`, RF-18 e RF-19) e grupos com membros, convites e feed (`/grupos`).
+- Administração: catálogo (`/admin/catalogo`), convites de administrador (`/admin/superusuario` e aceite em "Minha conta") e métricas agregadas (`/admin`, `/admin/treinos`, `/admin/relatorios` e `/admin/metricas`, RF-14 a RF-17).
+- Os dados de domínio vêm da API. As chaves locais do protótipo são apagadas quando as telas abrem.
 
-- Catálogo administrativo. O backend expõe `POST`, `PUT` e `DELETE /api/admin/catalogo-exercicios`, e o cliente já tem `criarExercicioCatalogo`, `atualizarExercicioCatalogo` e `desativarExercicioCatalogo`. Não há rota nem tela. O menu **Treinos** (`/admin/treinos`) não é essa manutenção: ele lista as três fichas fixas de `workout-plans.ts`.
-- Convite de administrador. `POST /api/admin/convites` existe e é restrito a `SUPERUSUARIO`. A rota `/admin/superusuario` só avisa que a emissão estará disponível em breve. Falta o formulário de e-mail, a exibição controlada do token e da validade, e o tratamento de convite duplicado. O corpo ainda manda `convidadorId`; a entrega 6 continua exigindo que o servidor use a identidade autenticada.
-- Aceite do convite. `POST /api/admin/convites/aceite` existe. Não há rota de aceite, nem preservação do token durante login ou cadastro, nem renovação da sessão depois da promoção.
+### Continua em aberto
 
-### Telas que existem, mas ainda não falam com o backend
-
-- `/admin` (`pagina-dashboard-admin.tsx`) cria, busca e apaga alunos só no estado da página. Os cartões usam `getWorkoutHistory` e `getWorkoutEnrollments`. Não há `GET` ou `PATCH /api/admin/usuarios`.
-- `/admin/treinos` conta inscrições dessas fichas no `localStorage`. **Gerenciar Ficha** não tem fluxo. Não há API de inscrição nem de ficha oficial.
-- `/admin/relatorios` calcula frequência, ranking e exercícios a partir do histórico local. Não há `GET /api/admin/relatorios/resumo` nem `GET /api/admin/relatorios/alunos`.
-- `/principal` ainda oferece inscrição nas três fichas fixas. Isso não é requisito da Visão e não tem API. A cópia de treino público já está em `/treinos`.
-
-### Requisitos até a Sprint 7 sem tela e sem endpoint
-
-- RF-12, Should: gráficos de evolução de carga, frequência e pace ao longo do tempo. `/principal` só mostra execuções na semana e a sequência de dias. Os registros já vêm de `GET /api/registros`; não existe endpoint de série temporal.
-- RF-14 a RF-17, painel administrativo: usuários ativos em 30 dias, frequência média, ranking dos dez por tempo e os três exercícios mais feitos. As telas atuais não consultam o banco.
-- RF-18 e RF-19, Should: criar e remover desafio entre amigos. Não há rota, página nem controller.
-
-### Fora desse conjunto, também sem contrato
-
-- Recuperação de senha: o login aponta o recurso como pendente. Não há endpoint.
-- Login com Google (RF-24, Could, Sprint 9): a liberação em `SecurityConfig` não é uma implementação.
+- Identidade nos convites de administrador: o servidor ainda usa `convidadorId` e `usuarioId` do corpo (seção 12).
+- Preservação do token de convite durante login ou cadastro (seção 12).
+- Recuperação de senha: o login informa que o recurso está pendente e não há endpoint.
 - Sessão de treino concluído: não há entidade nem endpoint. O histórico lista execuções de exercício, como a entrega 5 decidiu.
-- Recorde calculado (RF-20, Sprint 8) e conquistas (RF-22, Sprint 9) não entram na integração até a Sprint 7.
+- Validação ponta a ponta no navegador com backend e banco reais (seção 16).
 
-### O que retirar quando as telas acima forem reais
+### Fora do escopo
 
-`workout-plans.ts`, `workout-enrollments.ts` e `workout-history.ts` deixam de ser fonte de domínio. Tema pode continuar no navegador. Botões dessas telas não devem confirmar uma gravação que só existiu na página.
+- Gestão administrativa de alunos, relatórios por pessoa e exportação de contas, por privacidade (seção 14).
+- Inscrição em fichas oficiais (seção 10).
+- Recorde calculado (RF-20), conquistas (RF-22) e chat de desafios.

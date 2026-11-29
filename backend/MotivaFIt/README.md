@@ -36,7 +36,7 @@ Variáveis opcionais, com valor padrão no `docker-compose.yml`:
 | `COOKIE_SECURE` | Envio dos cookies somente por HTTPS | `false` |
 | `SUPERUSUARIO_EMAIL`, `SUPERUSUARIO_SENHA` | Conta de superusuário criada na inicialização | Definido no `docker-compose.yml` |
 
-`GOOGLE_CLIENT_ID`, sem valor padrão, é o ID do cliente OAuth do Google e só é necessária para o login com Google.
+`GOOGLE_CLIENT_ID`, sem valor padrão, é o ID do cliente OAuth do Google e só é necessária para o login com Google. `OPENAPI_SERVER_URL` define o servidor exibido no Swagger UI (padrão: `http://localhost:8080`).
 
 ## Como executar
 
@@ -51,6 +51,18 @@ Sobe o PostgreSQL (porta 5432) e a API (porta 8080), com a porta 5005 aberta par
 - **Especificação OpenAPI:** <http://localhost:8080/v3/api-docs>
 
 Para parar: `docker compose down`. Para apagar também os dados do banco: `docker compose down -v`.
+
+### Sem Docker
+
+Requer Java 25, Maven e um PostgreSQL 16 acessível. Fora do Compose, a API lê `DB_URL` (e não `DB_URL_CONTEINER`), além de `DB_USER`, `DB_PASSWORD`, `JWT_SECRET` e `JWT_ISSUER`. Sem as variáveis de validade, os tokens duram 15 minutos e o refresh, 7 dias; `COOKIE_SECURE` passa a valer `true`, então use `COOKIE_SECURE=false` para HTTP local.
+
+```bash
+export DB_URL=jdbc:postgresql://localhost:5432/motivafit
+export DB_USER=... DB_PASSWORD=... JWT_SECRET=... JWT_ISSUER=motivafit COOKIE_SECURE=false
+mvn spring-boot:run -Dspring-boot.run.profiles=dev
+```
+
+O perfil `dev` é opcional e carrega os dados de demonstração, incluindo um superusuário padrão. Sem ele, o superusuário só é criado se `SUPERUSUARIO_EMAIL` e `SUPERUSUARIO_SENHA` estiverem definidas.
 
 ### Dados de demonstração
 

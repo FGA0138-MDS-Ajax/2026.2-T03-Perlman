@@ -1,6 +1,6 @@
 # Integração com o backend
 
-A base HTTP já suporta renovação coordenada de sessão, normalização de erros e descarte de respostas de uma sessão anterior. Cadastro, login (e-mail/senha e Google), restauração de sessão, logout, guardas por perfil, conta, preferências de tema, catálogo, CRUD de treinos, ficha de exercícios, cópia de treino público, registro de execução, histórico paginado, evolução pessoal, desafios, amizades, grupos, convites e métricas administrativas estão conectados à API. Nenhuma funcionalidade guarda dados de domínio no `localStorage` ou `sessionStorage`. As rotas que dependem da branch de backend estão listadas em "Dependências do backend".
+A base HTTP já suporta renovação coordenada de sessão, normalização de erros e descarte de respostas de uma sessão anterior. Cadastro, login (e-mail/senha e Google), restauração de sessão, logout, guardas por perfil, conta, preferências de tema, catálogo, CRUD de treinos, ficha de exercícios, cópia de treino público, registro de execução, histórico paginado, evolução pessoal, desafios, amizades, grupos, convites e métricas administrativas estão conectados à API. Nenhuma funcionalidade guarda dados de domínio no `localStorage` ou `sessionStorage`.
 
 ## Desenvolvimento local
 
@@ -9,7 +9,7 @@ A base HTTP já suporta renovação coordenada de sessão, normalização de err
 3. Execute `npm run dev` no frontend (porta 3000). O proxy Vite encaminha `/api` para `API_PROXY_TARGET`, cujo padrão é `http://localhost:8080`, preservando a origem enviada pelo navegador.
 4. Alternativamente, `docker compose -f docker-compose.dev.yml up` usa a mesma porta 3000 e encaminha a API para a porta 8080 do host via `host.docker.internal`.
 
-Não coloque credenciais em variáveis `VITE_*`: elas são incorporadas ao JavaScript público. Ao migrar uma sessão antiga, apague uma vez os cookies anteriores de `localhost`, pois o caminho do cookie CSRF mudou.
+Não coloque credenciais em variáveis `VITE_*`: elas são incorporadas ao JavaScript público.
 
 ## Build e ambiente compartilhado
 
@@ -28,7 +28,7 @@ Não coloque credenciais em variáveis `VITE_*`: elas são incorporadas ao JavaS
 - `refreshSession`, exportado também por `auth-api.ts`, compartilha a mesma operação usada na renovação automática. Falha na renovação limpa o token e propaga o erro.
 - Login/logout aguardam uma rotação já iniciada antes de alterar cookies. Limpar/trocar o token invalida respostas pendentes da sessão anterior, com `SESSAO_ALTERADA`.
 - `SESSION_CHANGED_EVENT` notifica os consumidores quando a identidade é limpa/trocada. O contexto de autenticação já acompanha esse evento e as renovações; remonta as telas quando a identidade muda. Consumidores de dados devem ignorar resultados `SESSAO_ALTERADA` e cancelar consultas desmontadas com `AbortSignal`.
-- Cada tela deve distinguir carregamento, sucesso vazio, erro e envio em andamento; o cliente não transforma erros em arrays vazios. Esses estados já estão conectados aos formulários de autenticação e serão aplicados às demais funcionalidades.
+- Cada tela deve distinguir carregamento, sucesso vazio, erro e envio em andamento; o cliente não transforma erros em arrays vazios. As telas integradas aplicam esses estados.
 - Erros HTTP mantêm `ApiError.status`, `code`, `message` e `occurredAt`. Falha de transporte usa `REDE_INDISPONIVEL` (status 0), JSON inválido usa `RESPOSTA_API_INVALIDA`, cookie ausente/malformado usa `CSRF_AUSENTE`/`CSRF_INVALIDO`. A causa técnica é preservada sem expô-la na mensagem pública. Cancelamento preserva o erro original do sinal.
 - Não há repetição automática em falha de rede, inclusive em POST/PUT/DELETE: o servidor pode ter concluído a operação. A tela deve reconciliar o resultado ou usar idempotência quando suportada.
 - A coordenação de refresh é por aba. Coordenação entre abas não está implementada; evitar restaurações simultâneas em múltiplas abas até definir essa política.
@@ -43,7 +43,7 @@ Não coloque credenciais em variáveis `VITE_*`: elas são incorporadas ao JavaS
 - Login com Google: com `VITE_GOOGLE_CLIENT_ID` definido no build (o mesmo client ID de `GOOGLE_CLIENT_ID` no backend), login e cadastro exibem o botão oficial do Google Identity Services. O ID Token é enviado a `POST /api/auth/google`, que cria a conta quando o e-mail é novo. Sem a variável, o botão não aparece.
 - A sessão é renovada antes da expiração, além da renovação por 401. Alterações de perfil refletidas pelo refresh atualizam as guardas. Falha encerra a sessão local; falha de logout informa quando a revogação remota não pôde ser confirmada.
 - Convites de administrador: o superusuário gera o token em `/admin/superusuario` (`POST /api/admin/convites`); a pessoa convidada o informa em "Minha conta" (`POST /api/admin/convites/aceite`) e a sessão é renovada para refletir o novo perfil. Recuperação de senha não possui implementação nesta entrega.
-- "Minha conta" carrega `GET /api/conta/{id}` e exibe o ID da conta, usado para receber pedidos de amizade.
+- "Minha conta" carrega `GET /api/conta/{id}`, exibe os dados da conta e permite excluí-la (`DELETE /api/conta/{id}`).
 
 ## Catálogo e treinos
 
@@ -73,9 +73,7 @@ O painel administrativo exibe somente métricas gerais: nenhuma tela lista conta
 - `/admin/metricas` mostra, por período, usuários ativos (com série), frequência média, tempo de treino (total, média e mediana por usuário ativo, sem ranking individual), exercícios mais realizados, rotinas e retenção por coorte semanal (ativação em 7 dias e retenção na 2ª e na 5ª semana). Cada seção carrega e falha de forma independente.
 - Exercícios praticados por poucas pessoas são omitidos pelo backend para preservar a privacidade.
 
-## Dependências do backend
-
-As telas acima dependem das rotas da branch `feature/backend/integracao-front`: preferências, busca por e-mail, entrada e progresso em desafios, convites recebidos e feed de grupos e as métricas de série, coorte e rotinas corrigidas. Sem elas, essas ações retornam 404.
+## Autorização
 
 `readJwtUsuarioClaims` apenas decodifica o JWT para apresentação. A autorização efetiva é responsabilidade do backend.
 

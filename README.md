@@ -1,6 +1,6 @@
-# MotivaFit — branch `developer`
+# MotivaFit
 
-Código em desenvolvimento do MotivaFit, aplicativo web de organização de treinos com gamificação. Esta branch reúne o back-end e o front-end antes de irem para a `main`.
+Código do MotivaFit, aplicativo web de organização de treinos com gamificação. O desenvolvimento acontece na branch `developer`, que reúne o back-end e o front-end antes de irem para a `main`.
 
 **Documentação do projeto:** <https://fga0138-mds-ajax.github.io/2026.2-T03-Perlman/>
 
@@ -14,7 +14,7 @@ Código em desenvolvimento do MotivaFit, aplicativo web de organização de trei
 
 ## Como rodar
 
-Pré-requisitos: Docker com Docker Compose. Para rodar sem Docker, Java 25 com Maven e Node.js 22 ou superior.
+Pré-requisitos: Docker com Docker Compose. Para rodar sem Docker, Java 25 com Maven, PostgreSQL 16 e Node.js 22.18+ ou 24.
 
 1. **Back-end** (porta 8080): crie o arquivo `.env` e suba a API e o banco, conforme o [README do back-end](backend/MotivaFIt/README.md).
 
