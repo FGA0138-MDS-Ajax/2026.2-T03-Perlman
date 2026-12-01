@@ -1,0 +1,32 @@
+name: Deploy MotivaFit
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: motivafit-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, linux, motivafit]
+    environment: production
+    timeout-minutes: 30
+    steps:
+      - name: Atualizar aplicação
+        env:
+          DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}
+        run: |
+          set -euo pipefail
+          cd "${DEPLOY_PATH:?Configure a variável DEPLOY_PATH no ambiente production}"
+          test "$(git branch --show-current)" = main
+          git pull --ff-only origin main
+          docker compose --env-file .env.production -p motivafit \
+            -f compose.yaml -f compose.prod.yml build app
+          docker compose --env-file .env.production -p motivafit \
+            -f compose.yaml -f compose.prod.yml up -d --no-build app
