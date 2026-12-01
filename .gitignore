@@ -1,4 +1,6 @@
 node_modules/
 .junie
 .idea
+.env.production
 
+.env
